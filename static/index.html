@@ -1,0 +1,3619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShipRealm - Shipment Document Management</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a24;
+            --bg-hover: #222230;
+            --accent-cyan: #00ffd5;
+            --accent-magenta: #ff00aa;
+            --accent-yellow: #ffee00;
+            --accent-pink: #ff4466;
+            --accent-green: #00ff88;
+            --text-primary: #ffffff;
+            --text-secondary: #8888aa;
+            --border-color: #2a2a3a;
+            --success: #00ff88;
+            --error: #ff4466;
+            --warning: #ffaa00;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(135deg, rgba(0, 255, 213, 0.03) 0%, transparent 50%),
+                linear-gradient(225deg, rgba(255, 0, 170, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #root {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Login Page */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 48px;
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
+        }
+
+        .login-logo {
+            font-family: 'Space Mono', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 3px rgba(0, 255, 213, 0.1);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), #00ccaa);
+            color: var(--bg-primary);
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 255, 213, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-danger {
+            background: var(--error);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ff2244;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+        }
+
+        .error-message {
+            background: rgba(255, 68, 102, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .success-message {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* Main App Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sidebar-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: rgba(0, 255, 213, 0.1);
+            color: var(--accent-cyan);
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-primary);
+        }
+
+        .user-name {
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 32px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .page-description {
+            color: var(--text-secondary);
+        }
+
+        /* Search Bar */
+        .search-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .search-input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 16px 16px 48px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 3px rgba(0, 255, 213, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+        }
+
+        .search-type-select {
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .shipment-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .shipment-card:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .shipment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .shipment-id {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .shipment-date {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .fba-badge {
+            background: rgba(255, 0, 170, 0.1);
+            border: 1px solid var(--accent-magenta);
+            color: var(--accent-magenta);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+        }
+
+        .doc-counts {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .doc-count {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .doc-count-number {
+            background: var(--bg-hover);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: var(--bg-card);
+            z-index: 10;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 8px;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        /* Document Section */
+        .doc-section {
+            margin-bottom: 32px;
+        }
+
+        .doc-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .doc-section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .doc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .doc-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .doc-item-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .doc-icon {
+            font-size: 1.5rem;
+        }
+
+        .doc-name {
+            font-weight: 500;
+        }
+
+        .doc-meta {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .doc-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: var(--bg-hover);
+            border: none;
+            color: var(--text-secondary);
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .icon-btn.danger:hover {
+            background: rgba(255, 68, 102, 0.2);
+            color: var(--error);
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 255, 213, 0.05);
+        }
+
+        .upload-zone.dragging {
+            border-color: var(--accent-magenta);
+            background: rgba(255, 0, 170, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        /* SKU Table */
+        .sku-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .sku-table th,
+        .sku-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sku-table th {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .sku-table tr:hover {
+            background: var(--bg-hover);
+        }
+
+        .sku-table code {
+            background: var(--bg-secondary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'Space Mono', monospace;
+            color: var(--accent-cyan);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        /* Stats Cards - Compact */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chart-btn {
+            padding: 6px 14px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .chart-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .chart-btn.active {
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+            border-color: var(--accent-cyan);
+        }
+
+        .chart-area {
+            height: 250px;
+            position: relative;
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 200px;
+            padding: 0 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .chart-bar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            max-width: 60px;
+        }
+
+        .chart-bar {
+            width: 100%;
+            max-width: 40px;
+            background: var(--accent-cyan);
+            border-radius: 4px 4px 0 0;
+            transition: height 0.3s ease;
+            min-height: 2px;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+        }
+
+        .chart-label {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .chart-value {
+            font-size: 0.75rem;
+            color: var(--accent-cyan);
+            font-weight: 600;
+            margin-bottom: 6px;
+            min-height: 18px;
+        }
+
+        .chart-area {
+            padding-top: 20px;
+        }
+
+        .chart-empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            color: var(--text-secondary);
+        }
+
+        /* Users Table */
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .users-table th,
+        .users-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .users-table th {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .role-badge.admin {
+            background: rgba(0, 255, 213, 0.1);
+            color: var(--accent-cyan);
+        }
+
+        .role-badge.user {
+            background: rgba(255, 238, 0, 0.1);
+            color: var(--accent-yellow);
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-cyan);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+            max-width: 400px;
+        }
+
+        .toast.success {
+            border-left: 3px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 3px solid var(--error);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Checkbox styling */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-cyan);
+        }
+
+        .checkbox-group label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 1001;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--text-primary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .mobile-menu-btn:hover {
+            background: var(--bg-hover);
+        }
+
+        /* Mobile Overlay */
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+        }
+
+        .mobile-overlay.active {
+            display: block;
+        }
+
+        /* Mobile Header */
+        .mobile-header {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 100;
+            align-items: center;
+            padding: 0 16px;
+        }
+
+        .mobile-header-title {
+            flex: 1;
+            text-align: center;
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--accent-cyan);
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .mobile-header {
+                display: flex;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: -280px;
+                top: 0;
+                height: 100%;
+                z-index: 1000;
+                transition: left 0.3s ease;
+            }
+
+            .sidebar.mobile-open {
+                left: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding-top: 76px;
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+
+            .stat-card {
+                padding: 10px 8px;
+            }
+
+            .stat-value {
+                font-size: 1.25rem;
+            }
+
+            .stat-label {
+                font-size: 0.6rem;
+            }
+
+            .chart-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .chart-controls {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .chart-btn {
+                padding: 5px 10px;
+                font-size: 0.7rem;
+            }
+
+            .chart-bar-container {
+                max-width: 40px;
+            }
+
+            .chart-label {
+                font-size: 0.55rem;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .modal {
+                width: 95%;
+                max-width: none;
+                margin: 10px;
+                max-height: 90vh;
+            }
+
+            .modal-body {
+                padding: 16px;
+            }
+
+            .doc-section {
+                padding: 12px;
+            }
+
+            .upload-zone {
+                padding: 16px;
+            }
+
+            .search-section {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .search-section input {
+                max-width: none !important;
+            }
+
+            .form-input, .form-select {
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+
+            .nav-item {
+                padding: 14px 20px;
+            }
+
+            .shipment-card {
+                padding: 16px;
+            }
+
+            .doc-counts {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .btn {
+                padding: 10px 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .login-box {
+                padding: 24px;
+            }
+
+            .modal-header {
+                padding: 16px;
+            }
+
+            .modal-title {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    <div class="bg-grid"></div>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useMemo } = React;
+
+        // API Helper
+        const API_BASE = '';
+        
+        const api = {
+            token: localStorage.getItem('token'),
+            
+            setToken(token) {
+                this.token = token;
+                localStorage.setItem('token', token);
+            },
+            
+            clearToken() {
+                this.token = null;
+                localStorage.removeItem('token');
+            },
+            
+            async request(endpoint, options = {}) {
+                const headers = {
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                };
+                
+                if (this.token) {
+                    headers['Authorization'] = `Bearer ${this.token}`;
+                }
+                
+                const response = await fetch(`${API_BASE}/api${endpoint}`, {
+                    ...options,
+                    headers
+                });
+                
+                if (response.status === 401) {
+                    this.clearToken();
+                    window.location.reload();
+                }
+                
+                return response;
+            }
+        };
+
+        // Toast Component
+        function ToastContainer({ toasts, removeToast }) {
+            return (
+                <div className="toast-container">
+                    {toasts.map(toast => (
+                        <div key={toast.id} className={`toast ${toast.type}`}>
+                            <span>{toast.type === 'success' ? '✓' : '✕'}</span>
+                            <span>{toast.message}</span>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        // Login Component
+        function LoginPage({ onLogin }) {
+            const [username, setUsername] = useState('');
+            const [password, setPassword] = useState('');
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                try {
+                    const response = await fetch(`${API_BASE}/api/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        api.setToken(data.token);
+                        onLogin(data);
+                    } else {
+                        setError(data.message || 'Login failed');
+                    }
+                } catch (err) {
+                    setError('Connection error. Please try again.');
+                }
+                setLoading(false);
+            };
+
+            return (
+                <div className="login-container">
+                    <div className="login-box">
+                        <div className="login-logo">ShipRealm</div>
+                        <div className="login-subtitle">Shipment Document Management System</div>
+                        
+                        {error && <div className="error-message">{error}</div>}
+                        
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-group">
+                                <label className="form-label">Username</label>
+                                <input
+                                    type="text"
+                                    className="form-input"
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                    placeholder="Enter your username"
+                                    required
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label className="form-label">Password</label>
+                                <input
+                                    type="password"
+                                    className="form-input"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    placeholder="Enter your password"
+                                    required
+                                />
+                            </div>
+                            <button type="submit" className="btn btn-primary" disabled={loading}>
+                                {loading ? 'Signing in...' : 'Sign In'}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        // Shipment Card Component
+        function ShipmentCard({ shipment, onClick }) {
+            const totalDocs = (shipment.bol_documents?.length || 0) + 
+                             (shipment.pick_tickets?.length || 0) + 
+                             (shipment.packing_lists?.length || 0);
+            
+            // Use shipment_date if available, otherwise fall back to created_at
+            const displayDate = shipment.shipment_date || 
+                (shipment.created_at ? new Date(shipment.created_at).toLocaleDateString('en-US') : '');
+            
+            const shipmentType = shipment.shipment_type || 'LTL';
+            
+            return (
+                <div className="shipment-card" onClick={onClick}>
+                    <div className="shipment-header">
+                        <div>
+                            <div className="shipment-id">
+                                {shipment.shipment_id}
+                                <span style={{ 
+                                    marginLeft: '8px', 
+                                    padding: '2px 6px', 
+                                    borderRadius: '4px', 
+                                    fontSize: '0.7rem',
+                                    background: shipmentType === 'UPS' ? 'rgba(139, 69, 19, 0.2)' : 'rgba(0, 176, 160, 0.2)',
+                                    color: shipmentType === 'UPS' ? '#D2691E' : 'var(--accent-cyan)'
+                                }}>
+                                    {shipmentType}
+                                </span>
+                            </div>
+                            {displayDate && (
+                                <div className="shipment-date">📅 {displayDate}</div>
+                            )}
+                        </div>
+                    </div>
+                    <div className="doc-counts">
+                        {shipmentType === 'LTL' && (
+                            <div className="doc-count">
+                                📄 BOL: <span className="doc-count-number">{shipment.bol_documents?.length || 0}</span>
+                            </div>
+                        )}
+                        <div className="doc-count">
+                            📋 Pick: <span className="doc-count-number">{shipment.pick_tickets?.length || 0}</span>
+                        </div>
+                        <div className="doc-count">
+                            📦 Pack: <span className="doc-count-number">{shipment.packing_lists?.length || 0}</span>
+                        </div>
+                    </div>
+                    {shipment.skus?.length > 0 && (
+                        <div style={{ marginTop: '8px', color: 'var(--accent-cyan)', fontSize: '0.85rem' }}>
+                            📊 {shipment.skus.length} SKU(s)
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // Upload Zone Component
+        function UploadZone({ onUpload, docType, accept }) {
+            const [dragging, setDragging] = useState(false);
+            const fileInputRef = useRef();
+
+            const handleDrop = (e) => {
+                e.preventDefault();
+                setDragging(false);
+                const files = Array.from(e.dataTransfer.files);
+                if (files.length > 0) {
+                    onUpload(files[0], docType);
+                }
+            };
+
+            const handleChange = (e) => {
+                const files = Array.from(e.target.files);
+                if (files.length > 0) {
+                    onUpload(files[0], docType);
+                }
+            };
+
+            const isPackingList = docType === 'packing_list';
+            const acceptTypes = accept || (isPackingList ? '.xlsx,.xls' : '.pdf,.png,.jpg,.jpeg,.gif,.tiff');
+            const hintText = isPackingList ? 'Excel files (.xlsx) - SKUs will be extracted automatically' : 'Supports PDF, PNG, JPG, TIFF';
+
+            return (
+                <div
+                    className={`upload-zone ${dragging ? 'dragging' : ''}`}
+                    onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+                    onDragLeave={() => setDragging(false)}
+                    onDrop={handleDrop}
+                    onClick={() => fileInputRef.current.click()}
+                >
+                    <div className="upload-icon">{isPackingList ? '📊' : '📤'}</div>
+                    <div className="upload-text">
+                        Drop files here or click to upload
+                    </div>
+                    <div className="upload-hint">
+                        {hintText}
+                    </div>
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept={acceptTypes}
+                        onChange={handleChange}
+                        style={{ display: 'none' }}
+                    />
+                </div>
+            );
+        }
+
+        // Shipment Detail Modal
+        function ShipmentModal({ shipment, onClose, onUpdate, onDelete, addToast, user }) {
+            const [loading, setLoading] = useState(false);
+            const isAdmin = user?.role === 'admin';
+
+            const handleUpload = async (file, docType) => {
+                setLoading(true);
+                const formData = new FormData();
+                formData.append('file', file);
+
+                try {
+                    const response = await fetch(
+                        `${API_BASE}/api/shipments/${shipment.shipment_id}/upload/${docType}`,
+                        {
+                            method: 'POST',
+                            headers: {
+                                'Authorization': `Bearer ${api.token}`
+                            },
+                            body: formData
+                        }
+                    );
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.message) {
+                            addToast(data.message, 'success');
+                        } else {
+                            addToast('Document uploaded successfully', 'success');
+                        }
+                        onUpdate();
+                    } else {
+                        const data = await response.json();
+                        addToast(data.message || 'Upload failed', 'error');
+                    }
+                } catch (err) {
+                    addToast('Upload failed', 'error');
+                }
+                setLoading(false);
+            };
+
+            const handleDeleteDoc = async (docId) => {
+                try {
+                    const response = await api.request(
+                        `/shipments/${shipment.shipment_id}/documents/${docId}`,
+                        { method: 'DELETE' }
+                    );
+
+                    if (response.ok) {
+                        addToast('Document deleted', 'success');
+                        onUpdate();
+                    }
+                } catch (err) {
+                    addToast('Delete failed', 'error');
+                }
+            };
+
+            const handleViewDoc = (filename) => {
+                const token = localStorage.getItem('token');
+                window.open(`${API_BASE}/api/documents/${filename}?token=${token}`, '_blank');
+            };
+
+            const handleDeleteShipment = async () => {
+                if (!confirm('Are you sure you want to delete this shipment and all its documents?')) {
+                    return;
+                }
+
+                try {
+                    const response = await api.request(
+                        `/shipments/${shipment.shipment_id}`,
+                        { method: 'DELETE' }
+                    );
+
+                    if (response.ok) {
+                        addToast('Shipment deleted', 'success');
+                        onDelete();
+                        onClose();
+                    }
+                } catch (err) {
+                    addToast('Delete failed', 'error');
+                }
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <div>
+                                <div className="modal-title">
+                                    {shipment.shipment_id}
+                                    <span style={{ 
+                                        marginLeft: '10px', 
+                                        padding: '4px 10px', 
+                                        borderRadius: '4px', 
+                                        fontSize: '0.8rem',
+                                        background: shipment.shipment_type === 'UPS' ? 'rgba(139, 69, 19, 0.2)' : 'rgba(0, 176, 160, 0.2)',
+                                        color: shipment.shipment_type === 'UPS' ? '#D2691E' : 'var(--accent-cyan)'
+                                    }}>
+                                        {shipment.shipment_type || 'LTL'}
+                                    </span>
+                                </div>
+                                {shipment.shipment_date && (
+                                    <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '4px' }}>
+                                        📅 Ship Date: {shipment.shipment_date}
+                                    </div>
+                                )}
+                            </div>
+                            <button className="modal-close" onClick={onClose}>×</button>
+                        </div>
+                        <div className="modal-body">
+                            {/* BOL Documents Section - Only show for LTL shipments */}
+                            {(shipment.shipment_type || 'LTL') === 'LTL' && (
+                            <div className="doc-section">
+                                <div className="doc-section-header">
+                                    <h3 className="doc-section-title">📄 Bill of Lading (BOL)</h3>
+                                </div>
+                                {shipment.bol_documents?.length > 0 ? (
+                                    <div className="doc-list">
+                                        {shipment.bol_documents.map(doc => (
+                                            <div key={doc.id} className="doc-item">
+                                                <div className="doc-item-info">
+                                                    <span className="doc-icon">📄</span>
+                                                    <div>
+                                                        <div className="doc-name">{doc.original_name}</div>
+                                                        <div className="doc-meta">
+                                                            Uploaded {new Date(doc.uploaded_at).toLocaleString()}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="doc-actions">
+                                                    <button
+                                                        className="icon-btn"
+                                                        onClick={() => handleViewDoc(doc.filename)}
+                                                        title="View"
+                                                    >
+                                                        👁
+                                                    </button>
+                                                    <button
+                                                        className="icon-btn danger"
+                                                        onClick={() => handleDeleteDoc(doc.id)}
+                                                        title="Delete"
+                                                    >
+                                                        🗑
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <p style={{ color: 'var(--text-secondary)', marginBottom: '16px' }}>
+                                            No BOL document uploaded yet
+                                        </p>
+                                        <UploadZone onUpload={handleUpload} docType="bol" />
+                                    </div>
+                                )}
+                            </div>
+                            )}
+
+                            {/* Pick Tickets Section */}
+                            <div className="doc-section">
+                                <div className="doc-section-header">
+                                    <h3 className="doc-section-title">📋 Pick Tickets</h3>
+                                </div>
+                                {shipment.pick_tickets?.length > 0 ? (
+                                    <div className="doc-list">
+                                        {shipment.pick_tickets.map(doc => (
+                                            <div key={doc.id} className="doc-item">
+                                                <div className="doc-item-info">
+                                                    <span className="doc-icon">📋</span>
+                                                    <div>
+                                                        <div className="doc-name">{doc.original_name}</div>
+                                                        <div className="doc-meta">
+                                                            Uploaded {new Date(doc.uploaded_at).toLocaleString()}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="doc-actions">
+                                                    <button
+                                                        className="icon-btn"
+                                                        onClick={() => handleViewDoc(doc.filename)}
+                                                        title="View"
+                                                    >
+                                                        👁
+                                                    </button>
+                                                    <button
+                                                        className="icon-btn danger"
+                                                        onClick={() => handleDeleteDoc(doc.id)}
+                                                        title="Delete"
+                                                    >
+                                                        🗑
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <p style={{ color: 'var(--text-secondary)', marginBottom: '16px' }}>
+                                            No pick ticket uploaded yet
+                                        </p>
+                                        <UploadZone onUpload={handleUpload} docType="pick_ticket" />
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Packing List Section */}
+                            <div className="doc-section">
+                                <div className="doc-section-header">
+                                    <h3 className="doc-section-title">📦 Packing List</h3>
+                                </div>
+                                {shipment.packing_lists?.length > 0 ? (
+                                    <div className="doc-list">
+                                        {shipment.packing_lists.map(doc => (
+                                            <div key={doc.id} className="doc-item">
+                                                <div className="doc-item-info">
+                                                    <span className="doc-icon">📦</span>
+                                                    <div>
+                                                        <div className="doc-name">{doc.original_name}</div>
+                                                        <div className="doc-meta">
+                                                            Uploaded {new Date(doc.uploaded_at).toLocaleString()}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="doc-actions">
+                                                    <button
+                                                        className="icon-btn"
+                                                        onClick={() => handleViewDoc(doc.filename)}
+                                                        title="Download"
+                                                    >
+                                                        ⬇
+                                                    </button>
+                                                    <button
+                                                        className="icon-btn danger"
+                                                        onClick={() => handleDeleteDoc(doc.id)}
+                                                        title="Delete"
+                                                    >
+                                                        🗑
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <p style={{ color: 'var(--text-secondary)', marginBottom: '16px' }}>
+                                            No packing list uploaded yet
+                                        </p>
+                                        <UploadZone onUpload={handleUpload} docType="packing_list" accept=".xlsx,.xls" />
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* SKUs Section */}
+                            {shipment.skus?.length > 0 && (
+                                <div className="doc-section">
+                                    <div className="doc-section-header">
+                                        <h3 className="doc-section-title">📊 SKUs ({shipment.skus.length})</h3>
+                                    </div>
+                                    <div style={{ overflowX: 'auto' }}>
+                                        <table className="sku-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>SKU</th>
+                                                    <th>Units Shipped</th>
+                                                    <th>Title</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {shipment.skus.map((sku, idx) => (
+                                                    <tr key={idx}>
+                                                        <td><code>{sku.sku}</code></td>
+                                                        <td>{sku.units_shipped}</td>
+                                                        <td style={{ maxWidth: '300px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                            {sku.title || '-'}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Notes */}
+                            {shipment.notes && (
+                                <div className="doc-section">
+                                    <h3 className="doc-section-title">📝 Notes</h3>
+                                    <p style={{ color: 'var(--text-secondary)' }}>{shipment.notes}</p>
+                                </div>
+                            )}
+
+                            {/* Delete Button - All Users */}
+                            <div style={{ marginTop: '32px', paddingTop: '24px', borderTop: '1px solid var(--border-color)' }}>
+                                <button className="btn btn-danger" onClick={handleDeleteShipment}>
+                                    🗑 Delete Shipment
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Create Shipment Modal
+        function CreateShipmentModal({ onClose, onCreate, addToast }) {
+            const [shipmentId, setShipmentId] = useState('');
+            const [shipmentType, setShipmentType] = useState('LTL');
+            const [notes, setNotes] = useState('');
+            const [loading, setLoading] = useState(false);
+            const [checking, setChecking] = useState(false);
+            const [isDuplicate, setIsDuplicate] = useState(false);
+
+            // Check if shipment ID exists (debounced)
+            useEffect(() => {
+                if (shipmentId.length < 3) {
+                    setIsDuplicate(false);
+                    return;
+                }
+                
+                setChecking(true);
+                const timer = setTimeout(async () => {
+                    try {
+                        const response = await api.request(`/shipments/${encodeURIComponent(shipmentId)}`);
+                        setIsDuplicate(response.ok);
+                    } catch (err) {
+                        setIsDuplicate(false);
+                    }
+                    setChecking(false);
+                }, 300);
+                
+                return () => clearTimeout(timer);
+            }, [shipmentId]);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                
+                if (isDuplicate) {
+                    addToast('Shipment ID already exists', 'error');
+                    return;
+                }
+                
+                setLoading(true);
+
+                try {
+                    const response = await api.request('/shipments', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            shipment_id: shipmentId,
+                            fba_id: shipmentId,
+                            shipment_type: shipmentType,
+                            notes
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        addToast('Shipment created successfully', 'success');
+                        onCreate(data);
+                        onClose();
+                    } else {
+                        addToast(data.message || 'Failed to create shipment', 'error');
+                    }
+                } catch (err) {
+                    addToast('Failed to create shipment', 'error');
+                }
+                setLoading(false);
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '500px' }}>
+                        <div className="modal-header">
+                            <div className="modal-title">Create New Shipment</div>
+                            <button className="modal-close" onClick={onClose}>×</button>
+                        </div>
+                        <div className="modal-body">
+                            <form onSubmit={handleSubmit}>
+                                <div className="form-group">
+                                    <label className="form-label">Shipment ID *</label>
+                                    <input
+                                        type="text"
+                                        className="form-input"
+                                        value={shipmentId}
+                                        onChange={(e) => setShipmentId(e.target.value)}
+                                        placeholder="e.g., FBA12345ABC"
+                                        required
+                                        style={{ 
+                                            borderColor: isDuplicate ? 'var(--error)' : undefined,
+                                            boxShadow: isDuplicate ? '0 0 0 2px rgba(255, 68, 102, 0.2)' : undefined
+                                        }}
+                                    />
+                                    {checking && (
+                                        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+                                            Checking...
+                                        </div>
+                                    )}
+                                    {!checking && isDuplicate && (
+                                        <div style={{ fontSize: '0.8rem', color: 'var(--error)', marginTop: '4px' }}>
+                                            ⚠️ This Shipment ID already exists
+                                        </div>
+                                    )}
+                                    {!checking && shipmentId.length >= 3 && !isDuplicate && (
+                                        <div style={{ fontSize: '0.8rem', color: 'var(--success)', marginTop: '4px' }}>
+                                            ✓ Available
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="form-group">
+                                    <label className="form-label">Shipment Type *</label>
+                                    <div style={{ display: 'flex', gap: '12px' }}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShipmentType('LTL')}
+                                            style={{
+                                                flex: 1,
+                                                padding: '12px',
+                                                border: shipmentType === 'LTL' ? '2px solid var(--accent-cyan)' : '2px solid var(--border)',
+                                                borderRadius: '8px',
+                                                background: shipmentType === 'LTL' ? 'rgba(0, 176, 160, 0.1)' : 'var(--bg-secondary)',
+                                                color: shipmentType === 'LTL' ? 'var(--accent-cyan)' : 'var(--text-secondary)',
+                                                cursor: 'pointer',
+                                                fontWeight: shipmentType === 'LTL' ? 'bold' : 'normal',
+                                                transition: 'all 0.2s'
+                                            }}
+                                        >
+                                            🚚 LTL
+                                            <div style={{ fontSize: '0.75rem', marginTop: '4px' }}>
+                                                Requires BOL
+                                            </div>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShipmentType('UPS')}
+                                            style={{
+                                                flex: 1,
+                                                padding: '12px',
+                                                border: shipmentType === 'UPS' ? '2px solid var(--accent-cyan)' : '2px solid var(--border)',
+                                                borderRadius: '8px',
+                                                background: shipmentType === 'UPS' ? 'rgba(0, 176, 160, 0.1)' : 'var(--bg-secondary)',
+                                                color: shipmentType === 'UPS' ? 'var(--accent-cyan)' : 'var(--text-secondary)',
+                                                cursor: 'pointer',
+                                                fontWeight: shipmentType === 'UPS' ? 'bold' : 'normal',
+                                                transition: 'all 0.2s'
+                                            }}
+                                        >
+                                            📦 UPS
+                                            <div style={{ fontSize: '0.75rem', marginTop: '4px' }}>
+                                                No BOL needed
+                                            </div>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div className="form-group">
+                                    <label className="form-label">Notes (Optional)</label>
+                                    <textarea
+                                        className="form-input"
+                                        value={notes}
+                                        onChange={(e) => setNotes(e.target.value)}
+                                        placeholder="Any additional notes..."
+                                        rows={3}
+                                        style={{ resize: 'vertical' }}
+                                    />
+                                </div>
+                                <div style={{ display: 'flex', gap: '12px' }}>
+                                    <button type="button" className="btn btn-secondary" onClick={onClose} style={{ flex: 1 }}>
+                                        Cancel
+                                    </button>
+                                    <button 
+                                        type="submit" 
+                                        className="btn btn-primary" 
+                                        disabled={loading || isDuplicate || checking} 
+                                        style={{ flex: 1 }}
+                                    >
+                                        {loading ? 'Creating...' : 'Create Shipment'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Create User Modal
+        function CreateUserModal({ onClose, onCreate, addToast }) {
+            const [username, setUsername] = useState('');
+            const [email, setEmail] = useState('');
+            const [name, setName] = useState('');
+            const [password, setPassword] = useState('');
+            const [role, setRole] = useState('user');
+            const [loading, setLoading] = useState(false);
+
+            // Generate random password
+            const generatePassword = () => {
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+                let pwd = '';
+                for (let i = 0; i < 10; i++) {
+                    pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                setPassword(pwd);
+            };
+
+            useEffect(() => {
+                generatePassword();
+            }, []);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+
+                try {
+                    const response = await api.request('/register', {
+                        method: 'POST',
+                        body: JSON.stringify({ username, email, name, password, role })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        addToast('User created successfully', 'success');
+                        onCreate();
+                        onClose();
+                    } else {
+                        addToast(data.message || 'Failed to create user', 'error');
+                    }
+                } catch (err) {
+                    addToast('Failed to create user', 'error');
+                }
+                setLoading(false);
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '500px' }}>
+                        <div className="modal-header">
+                            <div className="modal-title">Create New User</div>
+                            <button className="modal-close" onClick={onClose}>×</button>
+                        </div>
+                        <div className="modal-body">
+                            <form onSubmit={handleSubmit}>
+                                <div className="form-group">
+                                    <label className="form-label">Username *</label>
+                                    <input
+                                        type="text"
+                                        className="form-input"
+                                        value={username}
+                                        onChange={(e) => setUsername(e.target.value)}
+                                        placeholder="e.g., johndoe"
+                                        required
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label className="form-label">Email</label>
+                                    <input
+                                        type="email"
+                                        className="form-input"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        placeholder="user@example.com"
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label className="form-label">Display Name</label>
+                                    <input
+                                        type="text"
+                                        className="form-input"
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                        placeholder="John Doe"
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label className="form-label">Password *</label>
+                                    <div style={{ display: 'flex', gap: '8px' }}>
+                                        <input
+                                            type="text"
+                                            className="form-input"
+                                            value={password}
+                                            onChange={(e) => setPassword(e.target.value)}
+                                            placeholder="Enter password"
+                                            required
+                                            style={{ flex: 1 }}
+                                        />
+                                        <button 
+                                            type="button" 
+                                            className="btn btn-secondary"
+                                            onClick={generatePassword}
+                                            style={{ whiteSpace: 'nowrap' }}
+                                        >
+                                            Generate
+                                        </button>
+                                    </div>
+                                </div>
+                                <div className="form-group">
+                                    <label className="form-label">Role</label>
+                                    <select
+                                        className="form-input"
+                                        value={role}
+                                        onChange={(e) => setRole(e.target.value)}
+                                    >
+                                        <option value="user">User</option>
+                                        <option value="admin">Admin</option>
+                                    </select>
+                                </div>
+                                <div style={{ display: 'flex', gap: '12px' }}>
+                                    <button type="button" className="btn btn-secondary" onClick={onClose} style={{ flex: 1 }}>
+                                        Cancel
+                                    </button>
+                                    <button type="submit" className="btn btn-primary" disabled={loading} style={{ flex: 1 }}>
+                                        {loading ? 'Creating...' : 'Create User'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Change Password Modal
+        function ChangePasswordModal({ onClose, addToast }) {
+            const [currentPassword, setCurrentPassword] = useState('');
+            const [newPassword, setNewPassword] = useState('');
+            const [confirmPassword, setConfirmPassword] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                
+                if (newPassword !== confirmPassword) {
+                    addToast('New passwords do not match', 'error');
+                    return;
+                }
+
+                setLoading(true);
+
+                try {
+                    const response = await api.request('/change-password', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            current_password: currentPassword,
+                            new_password: newPassword
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        addToast('Password changed successfully', 'success');
+                        onClose();
+                    } else {
+                        addToast(data.message || 'Failed to change password', 'error');
+                    }
+                } catch (err) {
+                    addToast('Failed to change password', 'error');
+                }
+                setLoading(false);
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '450px' }}>
+                        <div className="modal-header">
+                            <div className="modal-title">Change Password</div>
+                            <button className="modal-close" onClick={onClose}>×</button>
+                        </div>
+                        <div className="modal-body">
+                            <form onSubmit={handleSubmit}>
+                                <div className="form-group">
+                                    <label className="form-label">Current Password</label>
+                                    <input
+                                        type="password"
+                                        className="form-input"
+                                        value={currentPassword}
+                                        onChange={(e) => setCurrentPassword(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label className="form-label">New Password</label>
+                                    <input
+                                        type="password"
+                                        className="form-input"
+                                        value={newPassword}
+                                        onChange={(e) => setNewPassword(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label className="form-label">Confirm New Password</label>
+                                    <input
+                                        type="password"
+                                        className="form-input"
+                                        value={confirmPassword}
+                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                                <div style={{ display: 'flex', gap: '12px' }}>
+                                    <button type="button" className="btn btn-secondary" onClick={onClose} style={{ flex: 1 }}>
+                                        Cancel
+                                    </button>
+                                    <button type="submit" className="btn btn-primary" disabled={loading} style={{ flex: 1 }}>
+                                        {loading ? 'Changing...' : 'Change Password'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Open Shipments Page - Shows shipments with missing documents
+        function OpenShipmentsPage({ shipments, onViewShipment }) {
+            const [searchQuery, setSearchQuery] = useState('');
+            const [exporting, setExporting] = useState(false);
+            
+            // Filter shipments that don't have all required document types based on shipment type
+            const openShipments = shipments.filter(s => {
+                const hasBol = s.bol_documents?.length > 0;
+                const hasPick = s.pick_tickets?.length > 0;
+                const hasPack = s.packing_lists?.length > 0;
+                const shipmentType = s.shipment_type || 'LTL';
+                
+                // UPS: needs Pick Ticket + Packing List (no BOL)
+                // LTL: needs BOL + Pick Ticket + Packing List
+                if (shipmentType === 'UPS') {
+                    return !(hasPick && hasPack);
+                } else {
+                    return !(hasBol && hasPick && hasPack);
+                }
+            });
+            
+            // Apply search filter
+            const filteredShipments = openShipments.filter(s => {
+                if (!searchQuery) return true;
+                return s.shipment_id.toLowerCase().includes(searchQuery.toLowerCase());
+            });
+            
+            // Helper to get missing documents based on shipment type
+            const getMissingDocs = (shipment) => {
+                const missing = [];
+                const shipmentType = shipment.shipment_type || 'LTL';
+                
+                if (shipmentType === 'LTL' && !shipment.bol_documents?.length) missing.push('BOL');
+                if (!shipment.pick_tickets?.length) missing.push('Pick Ticket');
+                if (!shipment.packing_lists?.length) missing.push('Packing List');
+                return missing;
+            };
+
+            // Export to Excel
+            const handleExport = () => {
+                setExporting(true);
+                const token = localStorage.getItem('token');
+                window.open(`${API_BASE}/api/export/open-shipments?token=${token}`, '_blank');
+                setTimeout(() => setExporting(false), 1000);
+            };
+            
+            return (
+                <div>
+                    <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
+                        <div>
+                            <h1 className="page-title">Open Shipments</h1>
+                            <p className="page-description">Shipments with missing documents</p>
+                        </div>
+                        {openShipments.length > 0 && (
+                            <button 
+                                className="btn btn-primary" 
+                                onClick={handleExport}
+                                disabled={exporting}
+                                style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+                            >
+                                📥 {exporting ? 'Exporting...' : 'Export to Excel'}
+                            </button>
+                        )}
+                    </div>
+                    
+                    <div className="search-section" style={{ marginBottom: '20px' }}>
+                        <input
+                            type="text"
+                            className="form-input"
+                            placeholder="Search by Shipment ID..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            style={{ maxWidth: '400px' }}
+                        />
+                    </div>
+                    
+                    {filteredShipments.length > 0 ? (
+                        <div className="cards-grid">
+                            {filteredShipments.map(shipment => {
+                                const missing = getMissingDocs(shipment);
+                                const displayDate = shipment.shipment_date || 
+                                    (shipment.created_at ? new Date(shipment.created_at).toLocaleDateString('en-US') : '');
+                                const shipmentType = shipment.shipment_type || 'LTL';
+                                
+                                return (
+                                    <div 
+                                        key={shipment.shipment_id} 
+                                        className="shipment-card" 
+                                        onClick={() => onViewShipment(shipment)}
+                                        style={{ cursor: 'pointer' }}
+                                    >
+                                        <div className="shipment-header">
+                                            <div>
+                                                <div className="shipment-id">
+                                                    {shipment.shipment_id}
+                                                    <span style={{ 
+                                                        marginLeft: '8px', 
+                                                        padding: '2px 6px', 
+                                                        borderRadius: '4px', 
+                                                        fontSize: '0.65rem',
+                                                        background: shipmentType === 'UPS' ? 'rgba(139, 69, 19, 0.2)' : 'rgba(0, 176, 160, 0.2)',
+                                                        color: shipmentType === 'UPS' ? '#D2691E' : 'var(--accent-cyan)'
+                                                    }}>
+                                                        {shipmentType}
+                                                    </span>
+                                                </div>
+                                                {displayDate && (
+                                                    <div className="shipment-date">📅 {displayDate}</div>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <div className="doc-counts">
+                                            {shipmentType === 'LTL' && (
+                                                <div className="doc-count" style={{ color: shipment.bol_documents?.length ? 'var(--accent-green)' : 'var(--accent-pink)' }}>
+                                                    {shipment.bol_documents?.length ? '✓' : '✗'} BOL
+                                                </div>
+                                            )}
+                                            <div className="doc-count" style={{ color: shipment.pick_tickets?.length ? 'var(--accent-green)' : 'var(--accent-pink)' }}>
+                                                {shipment.pick_tickets?.length ? '✓' : '✗'} Pick
+                                            </div>
+                                            <div className="doc-count" style={{ color: shipment.packing_lists?.length ? 'var(--accent-green)' : 'var(--accent-pink)' }}>
+                                                {shipment.packing_lists?.length ? '✓' : '✗'} Pack
+                                            </div>
+                                        </div>
+                                        <div style={{ marginTop: '10px', fontSize: '0.85rem', color: 'var(--accent-pink)' }}>
+                                            Missing: {missing.join(', ')}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <div className="empty-state">
+                            <div className="empty-icon">✅</div>
+                            <div className="empty-text">
+                                {searchQuery ? 'No matching shipments found' : 'All shipments are complete!'}
+                            </div>
+                            <p>{searchQuery ? 'Try a different search term' : 'All shipments have all required documents'}</p>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // SKU Analytics Card Component
+        function SKUAnalyticsCard({ shipments }) {
+            const [skuSearch, setSkuSearch] = useState('');
+            const [selectedSku, setSelectedSku] = useState('');
+            const [skuDateRange, setSkuDateRange] = useState('last30');
+            const [showSkuSuggestions, setShowSkuSuggestions] = useState(false);
+            const skuSearchRef = useRef(null);
+
+            // Get all unique SKUs with their data
+            const allSkusData = useMemo(() => {
+                const skuMap = new Map();
+                shipments.forEach(s => {
+                    const shipDate = s.shipment_date || s.created_at;
+                    s.skus?.forEach(sku => {
+                        if (!skuMap.has(sku.sku)) {
+                            skuMap.set(sku.sku, []);
+                        }
+                        skuMap.get(sku.sku).push({
+                            date: shipDate,
+                            units: sku.units_shipped || 0,
+                            shipmentId: s.shipment_id
+                        });
+                    });
+                });
+                return skuMap;
+            }, [shipments]);
+
+            const allSkus = useMemo(() => Array.from(allSkusData.keys()).sort(), [allSkusData]);
+
+            // Filter suggestions
+            const skuSuggestions = useMemo(() => {
+                if (skuSearch.length < 2) return [];
+                const query = skuSearch.toLowerCase();
+                return allSkus.filter(sku => sku.toLowerCase().includes(query)).slice(0, 50);
+            }, [skuSearch, allSkus]);
+
+            // Close suggestions when clicking outside
+            useEffect(() => {
+                const handleClickOutside = (e) => {
+                    if (skuSearchRef.current && !skuSearchRef.current.contains(e.target)) {
+                        setShowSkuSuggestions(false);
+                    }
+                };
+                document.addEventListener('mousedown', handleClickOutside);
+                return () => document.removeEventListener('mousedown', handleClickOutside);
+            }, []);
+
+            // Calculate line chart data for selected SKU
+            const getSkuChartData = () => {
+                const now = new Date();
+                now.setHours(23, 59, 59, 999);
+                let labels = [];
+                let data = [];
+                let dateRanges = [];
+
+                if (!selectedSku || !allSkusData.has(selectedSku)) {
+                    return { labels: [], data: [], total: 0 };
+                }
+
+                const skuEntries = allSkusData.get(selectedSku);
+
+                if (skuDateRange === 'last7') {
+                    // Daily: "Dec 10", "Dec 11", etc.
+                    for (let i = 6; i >= 0; i--) {
+                        const date = new Date(now);
+                        date.setDate(date.getDate() - i);
+                        date.setHours(0, 0, 0, 0);
+                        const endDate = new Date(date);
+                        endDate.setHours(23, 59, 59, 999);
+                        
+                        labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                        dateRanges.push({ start: date, end: endDate });
+                    }
+                } else if (skuDateRange === 'last30') {
+                    // Daily data, labels like "Nov 17", "Nov 22", etc. (show every 5th)
+                    for (let i = 29; i >= 0; i--) {
+                        const date = new Date(now);
+                        date.setDate(date.getDate() - i);
+                        date.setHours(0, 0, 0, 0);
+                        const endDate = new Date(date);
+                        endDate.setHours(23, 59, 59, 999);
+                        
+                        labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                        dateRanges.push({ start: date, end: endDate });
+                    }
+                } else if (skuDateRange === 'last12months') {
+                    // Monthly: "Dec", "Feb", "Apr", etc. (show every 2 months)
+                    for (let i = 11; i >= 0; i--) {
+                        const monthDate = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                        const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59, 59, 999);
+                        
+                        labels.push(monthDate.toLocaleDateString('en-US', { month: 'short' }));
+                        dateRanges.push({ start: monthDate, end: monthEnd });
+                    }
+                } else if (skuDateRange === 'thisWeek') {
+                    // Weekday names: "Mon", "Tue", "Wed", etc.
+                    const today = new Date(now);
+                    const dayOfWeek = today.getDay();
+                    const monday = new Date(today);
+                    const daysToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+                    monday.setDate(today.getDate() - daysToMonday);
+                    
+                    for (let i = 0; i < 7; i++) {
+                        const date = new Date(monday);
+                        date.setDate(monday.getDate() + i);
+                        date.setHours(0, 0, 0, 0);
+                        const endDate = new Date(date);
+                        endDate.setHours(23, 59, 59, 999);
+                        
+                        labels.push(date.toLocaleDateString('en-US', { weekday: 'short' }));
+                        dateRanges.push({ start: date, end: endDate });
+                    }
+                } else if (skuDateRange === 'thisMonth') {
+                    // Daily data, labels like "Dec 1", "Dec 6", etc. (show every 5th)
+                    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                    const totalDays = lastDay.getDate();
+                    const monthName = now.toLocaleDateString('en-US', { month: 'short' });
+                    
+                    for (let i = 1; i <= totalDays; i++) {
+                        const date = new Date(now.getFullYear(), now.getMonth(), i);
+                        date.setHours(0, 0, 0, 0);
+                        const endDate = new Date(date);
+                        endDate.setHours(23, 59, 59, 999);
+                        
+                        labels.push(`${monthName} ${i}`);
+                        dateRanges.push({ start: date, end: endDate });
+                    }
+                } else if (skuDateRange === 'ytd') {
+                    // Monthly: "Jan", "Mar", "May", etc. (show every 2 months)
+                    const currentMonth = now.getMonth();
+                    for (let i = 0; i <= currentMonth; i++) {
+                        const monthDate = new Date(now.getFullYear(), i, 1);
+                        const monthEnd = new Date(now.getFullYear(), i + 1, 0, 23, 59, 59, 999);
+                        
+                        labels.push(monthDate.toLocaleDateString('en-US', { month: 'short' }));
+                        dateRanges.push({ start: monthDate, end: monthEnd });
+                    }
+                }
+
+                // Calculate units for each period
+                let total = 0;
+                dateRanges.forEach(range => {
+                    const units = skuEntries
+                        .filter(entry => {
+                            const entryDate = new Date(entry.date);
+                            return entryDate >= range.start && entryDate <= range.end;
+                        })
+                        .reduce((sum, entry) => sum + entry.units, 0);
+                    data.push(units);
+                    total += units;
+                });
+
+                return { labels, data, total };
+            };
+
+            const skuChartData = getSkuChartData();
+            const skuMaxValue = Math.max(...skuChartData.data, 1);
+
+            const handleSelectSku = (sku) => {
+                setSkuSearch(sku);
+                setSelectedSku(sku);
+                setShowSkuSuggestions(false);
+            };
+
+            const handleSkuSearchChange = (e) => {
+                setSkuSearch(e.target.value);
+                setSelectedSku('');
+            };
+
+            return (
+                <div className="chart-container" style={{ marginTop: '24px' }}>
+                    <div className="chart-header" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '16px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                            <div className="chart-title">📊 SKU Units Shipped Over Time</div>
+                            {selectedSku && (
+                                <div style={{ 
+                                    background: 'rgba(0, 176, 160, 0.1)', 
+                                    padding: '6px 12px', 
+                                    borderRadius: '6px',
+                                    color: 'var(--accent-cyan)',
+                                    fontSize: '0.9rem'
+                                }}>
+                                    Total: <strong>{skuChartData.total}</strong> units
+                                </div>
+                            )}
+                        </div>
+                        
+                        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+                            {/* SKU Search */}
+                            <div ref={skuSearchRef} style={{ position: 'relative', flex: '1', minWidth: '200px', maxWidth: '300px' }}>
+                                <div style={{ position: 'relative' }}>
+                                    <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }}>🔍</span>
+                                    <input
+                                        type="text"
+                                        className="form-input"
+                                        placeholder="Search SKU..."
+                                        value={skuSearch}
+                                        onChange={handleSkuSearchChange}
+                                        onFocus={() => skuSuggestions.length > 0 && setShowSkuSuggestions(true)}
+                                        style={{ paddingLeft: '36px', fontSize: '0.9rem' }}
+                                    />
+                                </div>
+                                
+                                {/* SKU Suggestions Dropdown */}
+                                {showSkuSuggestions && skuSuggestions.length > 0 && (
+                                    <div style={{
+                                        position: 'absolute',
+                                        top: '100%',
+                                        left: 0,
+                                        right: 0,
+                                        background: 'var(--bg-secondary)',
+                                        border: '1px solid var(--border)',
+                                        borderRadius: '8px',
+                                        marginTop: '4px',
+                                        maxHeight: '200px',
+                                        overflowY: 'auto',
+                                        zIndex: 1000,
+                                        boxShadow: '0 4px 12px rgba(0,0,0,0.3)'
+                                    }}>
+                                        {skuSuggestions.map((sku, index) => (
+                                            <div
+                                                key={sku}
+                                                onClick={() => handleSelectSku(sku)}
+                                                style={{
+                                                    padding: '10px 14px',
+                                                    cursor: 'pointer',
+                                                    borderBottom: index < skuSuggestions.length - 1 ? '1px solid var(--border)' : 'none',
+                                                    color: 'var(--text-primary)',
+                                                    fontSize: '0.9rem',
+                                                    transition: 'background 0.15s'
+                                                }}
+                                                onMouseEnter={(e) => e.target.style.background = 'var(--bg-tertiary)'}
+                                                onMouseLeave={(e) => e.target.style.background = 'transparent'}
+                                            >
+                                                {sku}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                            
+                            {/* Date Range Buttons */}
+                            <div className="chart-controls" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                                <button 
+                                    className={`chart-btn ${skuDateRange === 'last7' ? 'active' : ''}`}
+                                    onClick={() => setSkuDateRange('last7')}
+                                >
+                                    Last 7 days
+                                </button>
+                                <button 
+                                    className={`chart-btn ${skuDateRange === 'last30' ? 'active' : ''}`}
+                                    onClick={() => setSkuDateRange('last30')}
+                                >
+                                    Last 30 days
+                                </button>
+                                <button 
+                                    className={`chart-btn ${skuDateRange === 'last12months' ? 'active' : ''}`}
+                                    onClick={() => setSkuDateRange('last12months')}
+                                >
+                                    Last 12 months
+                                </button>
+                                <button 
+                                    className={`chart-btn ${skuDateRange === 'thisWeek' ? 'active' : ''}`}
+                                    onClick={() => setSkuDateRange('thisWeek')}
+                                >
+                                    This week
+                                </button>
+                                <button 
+                                    className={`chart-btn ${skuDateRange === 'thisMonth' ? 'active' : ''}`}
+                                    onClick={() => setSkuDateRange('thisMonth')}
+                                >
+                                    This month
+                                </button>
+                                <button 
+                                    className={`chart-btn ${skuDateRange === 'ytd' ? 'active' : ''}`}
+                                    onClick={() => setSkuDateRange('ytd')}
+                                >
+                                    Year to date
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="chart-area" style={{ minHeight: '250px' }}>
+                        {!selectedSku ? (
+                            <div className="chart-empty">
+                                <div style={{ fontSize: '2rem', marginBottom: '10px' }}>📦</div>
+                                Search and select a SKU to view shipment trends
+                            </div>
+                        ) : (
+                            <div style={{ padding: '20px 10px', height: '220px', position: 'relative' }}>
+                                {/* Y-axis labels */}
+                                <div style={{ 
+                                    position: 'absolute', 
+                                    left: '0', 
+                                    top: '20px', 
+                                    bottom: '40px', 
+                                    width: '40px',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'flex-end',
+                                    paddingRight: '8px',
+                                    fontSize: '0.7rem',
+                                    color: 'var(--text-secondary)'
+                                }}>
+                                    <span>{skuMaxValue}</span>
+                                    <span>{Math.round(skuMaxValue / 2)}</span>
+                                    <span>0</span>
+                                </div>
+                                
+                                {/* Line Chart with X-axis labels */}
+                                {(() => {
+                                    const numPoints = skuChartData.labels.length;
+                                    const chartWidth = 1000;
+                                    const spacing = chartWidth / (numPoints > 1 ? numPoints - 1 : 1);
+                                    const padding = 20;
+                                    
+                                    // Show every Nth label based on date range type (Amazon style)
+                                    let step = 1;
+                                    if (skuDateRange === 'last30' || skuDateRange === 'thisMonth') {
+                                        step = 5; // Show every 5th day
+                                    } else if (skuDateRange === 'last12months' || skuDateRange === 'ytd') {
+                                        step = 2; // Show every 2nd month
+                                    }
+                                    
+                                    return (
+                                        <svg 
+                                            viewBox={`0 0 ${chartWidth + padding * 2} 220`} 
+                                            style={{ 
+                                                width: 'calc(100% - 50px)', 
+                                                height: '200px', 
+                                                marginLeft: '50px',
+                                                overflow: 'visible'
+                                            }}
+                                            preserveAspectRatio="xMidYMid meet"
+                                        >
+                                            {/* Grid lines */}
+                                            <line x1={padding} y1="10" x2={chartWidth + padding} y2="10" stroke="var(--border)" strokeWidth="1" opacity="0.3" />
+                                            <line x1={padding} y1="90" x2={chartWidth + padding} y2="90" stroke="var(--border)" strokeWidth="1" opacity="0.3" />
+                                            <line x1={padding} y1="170" x2={chartWidth + padding} y2="170" stroke="var(--border)" strokeWidth="1" opacity="0.3" />
+                                            
+                                            {/* Area fill */}
+                                            <path
+                                                d={`M ${padding} ${170 - (skuChartData.data[0] / skuMaxValue) * 150} ` + 
+                                                   skuChartData.data.map((value, i) => 
+                                                       `L ${padding + i * spacing} ${170 - (value / skuMaxValue) * 150}`
+                                                   ).join(' ') +
+                                                   ` L ${padding + (numPoints - 1) * spacing} 170 L ${padding} 170 Z`}
+                                                fill="url(#skuGradient)"
+                                                opacity="0.3"
+                                            />
+                                            
+                                            {/* Gradient definition */}
+                                            <defs>
+                                                <linearGradient id="skuGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                                    <stop offset="0%" stopColor="#00B0A0" />
+                                                    <stop offset="100%" stopColor="#00B0A0" stopOpacity="0" />
+                                                </linearGradient>
+                                            </defs>
+                                            
+                                            {/* Line */}
+                                            <polyline
+                                                points={skuChartData.data.map((value, i) => 
+                                                    `${padding + i * spacing},${170 - (value / skuMaxValue) * 150}`
+                                                ).join(' ')}
+                                                fill="none"
+                                                stroke="#00B0A0"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            />
+                                            
+                                            {/* Data points - show if not too many, or always show if all zeros */}
+                                            {(numPoints <= 15 || skuChartData.total === 0) && skuChartData.data.map((value, i) => (
+                                                <g key={i}>
+                                                    <circle
+                                                        cx={padding + i * spacing}
+                                                        cy={170 - (value / skuMaxValue) * 150}
+                                                        r="4"
+                                                        fill="#00B0A0"
+                                                        stroke="var(--bg-primary)"
+                                                        strokeWidth="2"
+                                                    />
+                                                    <title>{`${skuChartData.labels[i]}: ${value} units`}</title>
+                                                </g>
+                                            ))}
+                                            
+                                            {/* X-axis labels - rendered in SVG for alignment */}
+                                            {skuChartData.labels.map((label, i) => (
+                                                (i % step === 0 || i === numPoints - 1) && (
+                                                    <text
+                                                        key={i}
+                                                        x={padding + i * spacing}
+                                                        y="195"
+                                                        textAnchor="middle"
+                                                        fill="var(--text-secondary)"
+                                                        fontSize="24"
+                                                    >
+                                                        {label}
+                                                    </text>
+                                                )
+                                            ))}
+                                        </svg>
+                                    );
+                                })()}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // Dashboard Page
+        function DashboardPage({ shipments, onViewShipment }) {
+            const [dateRange, setDateRange] = useState('last7');
+            
+            const totalDocs = shipments.reduce((acc, s) => 
+                acc + (s.bol_documents?.length || 0) + (s.pick_tickets?.length || 0) + 
+                (s.packing_lists?.length || 0), 0
+            );
+
+            // Calculate chart data based on date range (Amazon Seller Central style)
+            const getChartData = () => {
+                const now = new Date();
+                now.setHours(23, 59, 59, 999);
+                let labels = [];
+                let data = [];
+
+                if (dateRange === 'last7') {
+                    // Daily: "Dec 10", "Dec 11", etc.
+                    for (let i = 6; i >= 0; i--) {
+                        const date = new Date(now);
+                        date.setDate(date.getDate() - i);
+                        date.setHours(0, 0, 0, 0);
+                        const endDate = new Date(date);
+                        endDate.setHours(23, 59, 59, 999);
+                        
+                        labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                        
+                        const count = shipments.filter(s => {
+                            const shipDate = s.shipment_date ? new Date(s.shipment_date) : new Date(s.created_at);
+                            return shipDate >= date && shipDate <= endDate;
+                        }).length;
+                        data.push(count);
+                    }
+                } else if (dateRange === 'last30') {
+                    // Daily data, labels like "Nov 17", "Nov 22", etc.
+                    for (let i = 29; i >= 0; i--) {
+                        const date = new Date(now);
+                        date.setDate(date.getDate() - i);
+                        date.setHours(0, 0, 0, 0);
+                        const endDate = new Date(date);
+                        endDate.setHours(23, 59, 59, 999);
+                        
+                        labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                        
+                        const count = shipments.filter(s => {
+                            const shipDate = s.shipment_date ? new Date(s.shipment_date) : new Date(s.created_at);
+                            return shipDate >= date && shipDate <= endDate;
+                        }).length;
+                        data.push(count);
+                    }
+                } else if (dateRange === 'last12months') {
+                    // Monthly: "Dec", "Feb", "Apr", etc.
+                    for (let i = 11; i >= 0; i--) {
+                        const monthDate = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                        const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59, 59, 999);
+                        
+                        labels.push(monthDate.toLocaleDateString('en-US', { month: 'short' }));
+                        
+                        const count = shipments.filter(s => {
+                            const shipDate = s.shipment_date ? new Date(s.shipment_date) : new Date(s.created_at);
+                            return shipDate >= monthDate && shipDate <= monthEnd;
+                        }).length;
+                        data.push(count);
+                    }
+                } else if (dateRange === 'thisWeek') {
+                    // Weekday names: "Mon", "Tue", "Wed", etc.
+                    const today = new Date(now);
+                    const dayOfWeek = today.getDay();
+                    const monday = new Date(today);
+                    const daysToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+                    monday.setDate(today.getDate() - daysToMonday);
+                    
+                    for (let i = 0; i < 7; i++) {
+                        const date = new Date(monday);
+                        date.setDate(monday.getDate() + i);
+                        date.setHours(0, 0, 0, 0);
+                        const endDate = new Date(date);
+                        endDate.setHours(23, 59, 59, 999);
+                        
+                        labels.push(date.toLocaleDateString('en-US', { weekday: 'short' }));
+                        
+                        const count = shipments.filter(s => {
+                            const shipDate = s.shipment_date ? new Date(s.shipment_date) : new Date(s.created_at);
+                            return shipDate >= date && shipDate <= endDate;
+                        }).length;
+                        data.push(count);
+                    }
+                } else if (dateRange === 'thisMonth') {
+                    // Daily data, labels like "Dec 1", "Dec 6", etc.
+                    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                    const totalDays = lastDay.getDate();
+                    const monthName = now.toLocaleDateString('en-US', { month: 'short' });
+                    
+                    for (let i = 1; i <= totalDays; i++) {
+                        const date = new Date(now.getFullYear(), now.getMonth(), i);
+                        date.setHours(0, 0, 0, 0);
+                        const endDate = new Date(date);
+                        endDate.setHours(23, 59, 59, 999);
+                        
+                        labels.push(`${monthName} ${i}`);
+                        
+                        const count = shipments.filter(s => {
+                            const shipDate = s.shipment_date ? new Date(s.shipment_date) : new Date(s.created_at);
+                            return shipDate >= date && shipDate <= endDate;
+                        }).length;
+                        data.push(count);
+                    }
+                } else if (dateRange === 'ytd') {
+                    // Monthly: "Jan", "Mar", "May", etc.
+                    const currentMonth = now.getMonth();
+                    
+                    for (let i = 0; i <= currentMonth; i++) {
+                        const monthDate = new Date(now.getFullYear(), i, 1);
+                        const monthEnd = new Date(now.getFullYear(), i + 1, 0, 23, 59, 59, 999);
+                        
+                        labels.push(monthDate.toLocaleDateString('en-US', { month: 'short' }));
+                        
+                        const count = shipments.filter(s => {
+                            const shipDate = s.shipment_date ? new Date(s.shipment_date) : new Date(s.created_at);
+                            return shipDate >= monthDate && shipDate <= monthEnd;
+                        }).length;
+                        data.push(count);
+                    }
+                }
+
+                return { labels, data };
+            };
+
+            const chartData = getChartData();
+            const maxValue = Math.max(...chartData.data, 1);
+
+            // Calculate LTL shipments count for BOL ratio
+            const ltlShipments = shipments.filter(s => (s.shipment_type || 'LTL') === 'LTL');
+            const bolCount = shipments.reduce((acc, s) => acc + (s.bol_documents?.length || 0), 0);
+
+            return (
+                <div>
+                    <div className="page-header">
+                        <h1 className="page-title">Dashboard</h1>
+                        <p className="page-description">Overview of your shipment documents</p>
+                    </div>
+
+                    {/* Compact Stats Row */}
+                    <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(5, 1fr)' }}>
+                        <div className="stat-card">
+                            <div className="stat-value">{shipments.length}</div>
+                            <div className="stat-label">Shipments</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-value">{totalDocs}</div>
+                            <div className="stat-label">Total Documents</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-value">
+                                {bolCount}/{ltlShipments.length}
+                            </div>
+                            <div className="stat-label">BOLs</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-value">
+                                {shipments.reduce((acc, s) => acc + (s.pick_tickets?.length || 0), 0)}
+                            </div>
+                            <div className="stat-label">Pick Tickets</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-value">
+                                {shipments.reduce((acc, s) => acc + (s.packing_lists?.length || 0), 0)}
+                            </div>
+                            <div className="stat-label">Packing Lists</div>
+                        </div>
+                    </div>
+
+                    {/* Shipments Chart */}
+                    <div className="chart-container">
+                        <div className="chart-header">
+                            <div className="chart-title">📊 Shipments Over Time</div>
+                            <div className="chart-controls" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                                <button 
+                                    className={`chart-btn ${dateRange === 'last7' ? 'active' : ''}`}
+                                    onClick={() => setDateRange('last7')}
+                                >
+                                    Last 7 days
+                                </button>
+                                <button 
+                                    className={`chart-btn ${dateRange === 'last30' ? 'active' : ''}`}
+                                    onClick={() => setDateRange('last30')}
+                                >
+                                    Last 30 days
+                                </button>
+                                <button 
+                                    className={`chart-btn ${dateRange === 'last12months' ? 'active' : ''}`}
+                                    onClick={() => setDateRange('last12months')}
+                                >
+                                    Last 12 months
+                                </button>
+                                <button 
+                                    className={`chart-btn ${dateRange === 'thisWeek' ? 'active' : ''}`}
+                                    onClick={() => setDateRange('thisWeek')}
+                                >
+                                    This week
+                                </button>
+                                <button 
+                                    className={`chart-btn ${dateRange === 'thisMonth' ? 'active' : ''}`}
+                                    onClick={() => setDateRange('thisMonth')}
+                                >
+                                    This month
+                                </button>
+                                <button 
+                                    className={`chart-btn ${dateRange === 'ytd' ? 'active' : ''}`}
+                                    onClick={() => setDateRange('ytd')}
+                                >
+                                    Year to date
+                                </button>
+                            </div>
+                        </div>
+                        <div className="chart-area">
+                            {(() => {
+                                const numBars = chartData.data.length;
+                                // Calculate label step based on date range (Amazon style)
+                                let labelStep = 1;
+                                if (dateRange === 'last30' || dateRange === 'thisMonth') {
+                                    labelStep = 5; // Show every 5th label
+                                } else if (dateRange === 'last12months' || dateRange === 'ytd') {
+                                    labelStep = 2; // Show every 2nd label
+                                }
+                                
+                                return chartData.data.length > 0 ? (
+                                    <div className="chart-bars" style={{ 
+                                        gap: numBars > 15 ? '2px' : '8px',
+                                        padding: '0 10px'
+                                    }}>
+                                        {chartData.data.map((value, index) => (
+                                            <div key={index} className="chart-bar-container" style={{
+                                                minWidth: numBars > 20 ? '8px' : numBars > 12 ? '15px' : '30px'
+                                            }}>
+                                                {numBars <= 12 && <div className="chart-value">{value}</div>}
+                                                <div 
+                                                    className="chart-bar" 
+                                                    style={{ height: `${(value / maxValue) * 180}px` }}
+                                                    title={`${chartData.labels[index]}: ${value} shipments`}
+                                                />
+                                                <div className="chart-label" style={{
+                                                    visibility: (index % labelStep === 0 || index === numBars - 1) ? 'visible' : 'hidden',
+                                                    fontSize: numBars > 15 ? '0.6rem' : '0.7rem'
+                                                }}>
+                                                    {chartData.labels[index]}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="chart-empty">
+                                        No shipments in this period
+                                    </div>
+                                );
+                            })()}
+                        </div>
+                    </div>
+
+                    {/* SKU Analytics Section */}
+                    <SKUAnalyticsCard shipments={shipments} />
+
+                    <h2 style={{ marginBottom: '20px', fontSize: '1.1rem' }}>Recent Shipments</h2>
+                    {shipments.length > 0 ? (
+                        <div className="cards-grid">
+                            {shipments.slice(0, 4).map(shipment => (
+                                <ShipmentCard
+                                    key={shipment.shipment_id}
+                                    shipment={shipment}
+                                    onClick={() => onViewShipment(shipment)}
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="empty-state">
+                            <div className="empty-icon">📦</div>
+                            <div className="empty-text">No shipments yet</div>
+                            <p>Create your first shipment to get started</p>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // Shipments Page
+        function ShipmentsPage({ shipments, onViewShipment, onCreateClick, onSearch }) {
+            const [searchQuery, setSearchQuery] = useState('');
+            const [searchType, setSearchType] = useState('all');
+            const [searchResults, setSearchResults] = useState(null);
+            const [searching, setSearching] = useState(false);
+            const [showSuggestions, setShowSuggestions] = useState(false);
+            const [suggestions, setSuggestions] = useState([]);
+            const searchRef = useRef(null);
+
+            // Get all unique SKUs from shipments
+            const allSkus = useMemo(() => {
+                const skuSet = new Set();
+                shipments.forEach(s => {
+                    s.skus?.forEach(sku => skuSet.add(sku.sku));
+                });
+                return Array.from(skuSet).sort();
+            }, [shipments]);
+
+            // Get all shipment IDs
+            const allShipmentIds = useMemo(() => {
+                return shipments.map(s => s.shipment_id).sort();
+            }, [shipments]);
+
+            // Generate suggestions based on search type and query
+            useEffect(() => {
+                if (searchQuery.length < 2) {
+                    setSuggestions([]);
+                    setShowSuggestions(false);
+                    return;
+                }
+
+                const query = searchQuery.toLowerCase();
+                let matches = [];
+
+                if (searchType === 'sku') {
+                    matches = allSkus.filter(sku => 
+                        sku.toLowerCase().includes(query)
+                    ).slice(0, 50);
+                } else if (searchType === 'shipment') {
+                    matches = allShipmentIds.filter(id => 
+                        id.toLowerCase().includes(query)
+                    ).slice(0, 50);
+                } else {
+                    // All - show both
+                    const skuMatches = allSkus.filter(sku => 
+                        sku.toLowerCase().includes(query)
+                    ).slice(0, 25).map(s => ({ type: 'sku', value: s }));
+                    const shipmentMatches = allShipmentIds.filter(id => 
+                        id.toLowerCase().includes(query)
+                    ).slice(0, 25).map(s => ({ type: 'shipment', value: s }));
+                    matches = [...shipmentMatches, ...skuMatches];
+                }
+
+                setSuggestions(matches);
+                setShowSuggestions(matches.length > 0);
+            }, [searchQuery, searchType, allSkus, allShipmentIds]);
+
+            // Close suggestions when clicking outside
+            useEffect(() => {
+                const handleClickOutside = (e) => {
+                    if (searchRef.current && !searchRef.current.contains(e.target)) {
+                        setShowSuggestions(false);
+                    }
+                };
+                document.addEventListener('mousedown', handleClickOutside);
+                return () => document.removeEventListener('mousedown', handleClickOutside);
+            }, []);
+
+            // Handle suggestion selection
+            const handleSelectSuggestion = (value, type) => {
+                setSearchQuery(value);
+                setShowSuggestions(false);
+                
+                // If it's a SKU from "all" mode, switch to SKU search
+                if (type === 'sku' && searchType === 'all') {
+                    setSearchType('sku');
+                }
+            };
+
+            // Debounced search for SKU
+            useEffect(() => {
+                if (searchType === 'sku' && searchQuery.length > 0) {
+                    setSearching(true);
+                    const timer = setTimeout(async () => {
+                        try {
+                            const response = await api.request(`/search?q=${encodeURIComponent(searchQuery)}&type=sku`);
+                            if (response.ok) {
+                                const data = await response.json();
+                                setSearchResults(data);
+                            }
+                        } catch (err) {
+                            console.error('Search failed:', err);
+                        }
+                        setSearching(false);
+                    }, 300);
+                    return () => clearTimeout(timer);
+                } else {
+                    setSearchResults(null);
+                }
+            }, [searchQuery, searchType]);
+
+            const filteredShipments = searchResults !== null ? searchResults : shipments.filter(s => {
+                const query = searchQuery.toLowerCase();
+                if (!query) return true;
+                if (searchType === 'all') {
+                    // Check shipment_id and skus
+                    const matchesId = s.shipment_id.toLowerCase().includes(query);
+                    const matchesSku = s.skus && s.skus.some(sku => 
+                        sku.sku.toLowerCase().includes(query)
+                    );
+                    return matchesId || matchesSku;
+                }
+                if (searchType === 'sku') {
+                    // This is handled by API search above
+                    return true;
+                }
+                return s.shipment_id.toLowerCase().includes(query);
+            });
+
+            return (
+                <div>
+                    <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <div>
+                            <h1 className="page-title">Shipments</h1>
+                            <p className="page-description">Manage and search your shipments</p>
+                        </div>
+                        <button className="btn btn-primary" onClick={onCreateClick}>
+                            + New Shipment
+                        </button>
+                    </div>
+
+                    <div className="search-container" ref={searchRef} style={{ position: 'relative' }}>
+                        <div className="search-input-wrapper">
+                            <span className="search-icon">🔍</span>
+                            <input
+                                type="text"
+                                className="search-input"
+                                placeholder="Search by Shipment ID or SKU..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
+                            />
+                        </div>
+                        <select
+                            className="search-type-select"
+                            value={searchType}
+                            onChange={(e) => setSearchType(e.target.value)}
+                        >
+                            <option value="all">All</option>
+                            <option value="shipment">Shipment ID</option>
+                            <option value="sku">SKU</option>
+                        </select>
+
+                        {/* Autocomplete Dropdown */}
+                        {showSuggestions && suggestions.length > 0 && (
+                            <div style={{
+                                position: 'absolute',
+                                top: '100%',
+                                left: 0,
+                                right: 0,
+                                background: 'var(--bg-secondary)',
+                                border: '1px solid var(--border)',
+                                borderRadius: '8px',
+                                marginTop: '4px',
+                                maxHeight: '250px',
+                                overflowY: 'auto',
+                                zIndex: 1000,
+                                boxShadow: '0 4px 12px rgba(0,0,0,0.3)'
+                            }}>
+                                {searchType === 'all' ? (
+                                    // Show grouped results for "all" mode
+                                    suggestions.map((item, index) => (
+                                        <div
+                                            key={`${item.type}-${item.value}`}
+                                            onClick={() => handleSelectSuggestion(item.value, item.type)}
+                                            style={{
+                                                padding: '10px 14px',
+                                                cursor: 'pointer',
+                                                borderBottom: index < suggestions.length - 1 ? '1px solid var(--border)' : 'none',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '10px',
+                                                transition: 'background 0.15s'
+                                            }}
+                                            onMouseEnter={(e) => e.target.style.background = 'var(--bg-tertiary)'}
+                                            onMouseLeave={(e) => e.target.style.background = 'transparent'}
+                                        >
+                                            <span style={{ 
+                                                fontSize: '0.7rem', 
+                                                padding: '2px 6px', 
+                                                borderRadius: '4px',
+                                                background: item.type === 'sku' ? 'rgba(0, 176, 160, 0.2)' : 'rgba(139, 69, 19, 0.2)',
+                                                color: item.type === 'sku' ? 'var(--accent-cyan)' : '#D2691E'
+                                            }}>
+                                                {item.type === 'sku' ? 'SKU' : 'ID'}
+                                            </span>
+                                            <span style={{ color: 'var(--text-primary)' }}>{item.value}</span>
+                                        </div>
+                                    ))
+                                ) : (
+                                    // Show simple list for specific type
+                                    suggestions.map((item, index) => (
+                                        <div
+                                            key={item}
+                                            onClick={() => handleSelectSuggestion(item)}
+                                            style={{
+                                                padding: '10px 14px',
+                                                cursor: 'pointer',
+                                                borderBottom: index < suggestions.length - 1 ? '1px solid var(--border)' : 'none',
+                                                color: 'var(--text-primary)',
+                                                transition: 'background 0.15s'
+                                            }}
+                                            onMouseEnter={(e) => e.target.style.background = 'var(--bg-tertiary)'}
+                                            onMouseLeave={(e) => e.target.style.background = 'transparent'}
+                                        >
+                                            {item}
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        )}
+                    </div>
+
+                    {searching ? (
+                        <div className="empty-state">
+                            <div className="empty-icon">⏳</div>
+                            <div className="empty-text">Searching...</div>
+                        </div>
+                    ) : filteredShipments.length > 0 ? (
+                        <div className="cards-grid">
+                            {filteredShipments.map(shipment => (
+                                <ShipmentCard
+                                    key={shipment.shipment_id}
+                                    shipment={shipment}
+                                    onClick={() => onViewShipment(shipment)}
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="empty-state">
+                            <div className="empty-icon">🔍</div>
+                            <div className="empty-text">
+                                {searchQuery ? 'No shipments found' : 'No shipments yet'}
+                            </div>
+                            <p>
+                                {searchQuery 
+                                    ? 'Try adjusting your search terms'
+                                    : 'Create your first shipment to get started'}
+                            </p>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // Users Page
+        function UsersPage({ addToast }) {
+            const [users, setUsers] = useState([]);
+            const [loading, setLoading] = useState(true);
+            const [showCreateModal, setShowCreateModal] = useState(false);
+
+            const loadUsers = async () => {
+                try {
+                    const response = await api.request('/users');
+                    if (response.ok) {
+                        const data = await response.json();
+                        setUsers(data);
+                    }
+                } catch (err) {
+                    addToast('Failed to load users', 'error');
+                }
+                setLoading(false);
+            };
+
+            useEffect(() => {
+                loadUsers();
+            }, []);
+
+            const handleDeleteUser = async (username) => {
+                if (!confirm(`Are you sure you want to delete user "${username}"?`)) {
+                    return;
+                }
+
+                try {
+                    const response = await api.request(`/users/${encodeURIComponent(username)}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (response.ok) {
+                        addToast('User deleted', 'success');
+                        loadUsers();
+                    } else {
+                        const data = await response.json();
+                        addToast(data.message || 'Failed to delete user', 'error');
+                    }
+                } catch (err) {
+                    addToast('Failed to delete user', 'error');
+                }
+            };
+
+            if (loading) {
+                return (
+                    <div className="loading">
+                        <div className="spinner"></div>
+                    </div>
+                );
+            }
+
+            return (
+                <div>
+                    <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <div>
+                            <h1 className="page-title">User Management</h1>
+                            <p className="page-description">Manage system users and permissions</p>
+                        </div>
+                        <button className="btn btn-primary" onClick={() => setShowCreateModal(true)}>
+                            + Add User
+                        </button>
+                    </div>
+
+                    <div style={{ background: 'var(--bg-card)', borderRadius: '12px', border: '1px solid var(--border-color)', overflow: 'hidden' }}>
+                        <table className="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {users.map(user => (
+                                    <tr key={user.username}>
+                                        <td>{user.username}</td>
+                                        <td>{user.name}</td>
+                                        <td>{user.email || '-'}</td>
+                                        <td>
+                                            <span className={`role-badge ${user.role}`}>
+                                                {user.role}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {user.username !== 'admin' && (
+                                                <button
+                                                    className="btn btn-danger btn-small"
+                                                    onClick={() => handleDeleteUser(user.username)}
+                                                >
+                                                    Delete
+                                                </button>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {showCreateModal && (
+                        <CreateUserModal
+                            onClose={() => setShowCreateModal(false)}
+                            onCreate={loadUsers}
+                            addToast={addToast}
+                        />
+                    )}
+                </div>
+            );
+        }
+
+        // Main App Component
+        function App() {
+            const [user, setUser] = useState(null);
+            const [currentPage, setCurrentPage] = useState('dashboard');
+            const [shipments, setShipments] = useState([]);
+            const [selectedShipment, setSelectedShipment] = useState(null);
+            const [showCreateModal, setShowCreateModal] = useState(false);
+            const [showPasswordModal, setShowPasswordModal] = useState(false);
+            const [loading, setLoading] = useState(true);
+            const [toasts, setToasts] = useState([]);
+            const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+            const addToast = (message, type = 'success') => {
+                const id = Date.now();
+                setToasts(prev => [...prev, { id, message, type }]);
+                setTimeout(() => {
+                    setToasts(prev => prev.filter(t => t.id !== id));
+                }, 4000);
+            };
+
+            const loadShipments = async () => {
+                try {
+                    const response = await api.request('/shipments');
+                    if (response.ok) {
+                        const data = await response.json();
+                        setShipments(data.sort((a, b) => 
+                            new Date(b.created_at) - new Date(a.created_at)
+                        ));
+                    }
+                } catch (err) {
+                    console.error('Failed to load shipments');
+                }
+            };
+
+            const refreshSelectedShipment = async () => {
+                if (!selectedShipment) return;
+                try {
+                    const response = await api.request(`/shipments/${selectedShipment.shipment_id}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        setSelectedShipment(data);
+                        loadShipments();
+                    }
+                } catch (err) {
+                    console.error('Failed to refresh shipment');
+                }
+            };
+
+            useEffect(() => {
+                // Check for existing token
+                if (api.token) {
+                    // Verify token is still valid
+                    api.request('/shipments').then(response => {
+                        if (response.ok) {
+                            const stored = localStorage.getItem('user');
+                            if (stored) {
+                                setUser(JSON.parse(stored));
+                            } else {
+                                setUser({ username: 'User', role: 'user' });
+                            }
+                            loadShipments();
+                        }
+                        setLoading(false);
+                    }).catch(() => {
+                        api.clearToken();
+                        setLoading(false);
+                    });
+                } else {
+                    setLoading(false);
+                }
+            }, []);
+
+            const handleLogin = (userData) => {
+                setUser(userData);
+                localStorage.setItem('user', JSON.stringify(userData));
+                loadShipments();
+            };
+
+            const handleLogout = () => {
+                api.clearToken();
+                localStorage.removeItem('user');
+                setUser(null);
+                setShipments([]);
+            };
+
+            if (loading) {
+                return (
+                    <div className="login-container">
+                        <div className="loading">
+                            <div className="spinner"></div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (!user) {
+                return <LoginPage onLogin={handleLogin} />;
+            }
+
+            return (
+                <div className="app-container">
+                    <ToastContainer toasts={toasts} />
+                    
+                    {/* Mobile Menu Button */}
+                    <button 
+                        className="mobile-menu-btn" 
+                        onClick={() => setMobileMenuOpen(true)}
+                    >
+                        ☰
+                    </button>
+
+                    {/* Mobile Header */}
+                    <div className="mobile-header">
+                        <div style={{ width: '48px' }}></div>
+                        <div className="mobile-header-title">ShipRealm</div>
+                        <div style={{ width: '48px' }}></div>
+                    </div>
+
+                    {/* Mobile Overlay */}
+                    <div 
+                        className={`mobile-overlay ${mobileMenuOpen ? 'active' : ''}`}
+                        onClick={() => setMobileMenuOpen(false)}
+                    ></div>
+                    
+                    <nav className={`sidebar ${mobileMenuOpen ? 'mobile-open' : ''}`}>
+                        <div className="sidebar-logo">ShipRealm</div>
+                        <div className="sidebar-subtitle">Document Management</div>
+
+                        <div
+                            className={`nav-item ${currentPage === 'dashboard' ? 'active' : ''}`}
+                            onClick={() => { setCurrentPage('dashboard'); setMobileMenuOpen(false); }}
+                        >
+                            <span className="nav-icon">📊</span>
+                            Dashboard
+                        </div>
+                        <div
+                            className={`nav-item ${currentPage === 'shipments' ? 'active' : ''}`}
+                            onClick={() => { setCurrentPage('shipments'); setMobileMenuOpen(false); }}
+                        >
+                            <span className="nav-icon">📦</span>
+                            Shipments
+                        </div>
+                        <div
+                            className={`nav-item ${currentPage === 'open-shipments' ? 'active' : ''}`}
+                            onClick={() => { setCurrentPage('open-shipments'); setMobileMenuOpen(false); }}
+                        >
+                            <span className="nav-icon">📂</span>
+                            Open Shipments
+                            {shipments.filter(s => {
+                                const hasBol = s.bol_documents?.length > 0;
+                                const hasPick = s.pick_tickets?.length > 0;
+                                const hasPack = s.packing_lists?.length > 0;
+                                const shipmentType = s.shipment_type || 'LTL';
+                                if (shipmentType === 'UPS') {
+                                    return !(hasPick && hasPack);
+                                } else {
+                                    return !(hasBol && hasPick && hasPack);
+                                }
+                            }).length > 0 && (
+                                <span className="badge" style={{ 
+                                    marginLeft: '8px', 
+                                    background: 'var(--accent-pink)', 
+                                    padding: '2px 8px', 
+                                    borderRadius: '10px',
+                                    fontSize: '0.75rem'
+                                }}>
+                                    {shipments.filter(s => {
+                                        const hasBol = s.bol_documents?.length > 0;
+                                        const hasPick = s.pick_tickets?.length > 0;
+                                        const hasPack = s.packing_lists?.length > 0;
+                                        const shipmentType = s.shipment_type || 'LTL';
+                                        if (shipmentType === 'UPS') {
+                                            return !(hasPick && hasPack);
+                                        } else {
+                                            return !(hasBol && hasPick && hasPack);
+                                        }
+                                    }).length}
+                                </span>
+                            )}
+                        </div>
+                        {user.role === 'admin' && (
+                            <div
+                                className={`nav-item ${currentPage === 'users' ? 'active' : ''}`}
+                                onClick={() => { setCurrentPage('users'); setMobileMenuOpen(false); }}
+                            >
+                                <span className="nav-icon">👥</span>
+                                Users
+                            </div>
+                        )}
+
+                        <div className="sidebar-footer">
+                            <div className="user-info">
+                                <div className="user-avatar">
+                                    {(user.name || user.username).charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                    <div className="user-name">{user.name || user.username}</div>
+                                    <div className="user-role">{user.role}</div>
+                                </div>
+                            </div>
+                            <button 
+                                className="btn btn-secondary" 
+                                onClick={() => setShowPasswordModal(true)} 
+                                style={{ width: '100%', marginBottom: '8px' }}
+                            >
+                                🔑 Change Password
+                            </button>
+                            <button className="btn btn-secondary" onClick={handleLogout} style={{ width: '100%' }}>
+                                Sign Out
+                            </button>
+                        </div>
+                    </nav>
+
+                    <main className="main-content">
+                        {currentPage === 'dashboard' && (
+                            <DashboardPage
+                                shipments={shipments}
+                                onViewShipment={setSelectedShipment}
+                            />
+                        )}
+                        {currentPage === 'shipments' && (
+                            <ShipmentsPage
+                                shipments={shipments}
+                                onViewShipment={setSelectedShipment}
+                                onCreateClick={() => setShowCreateModal(true)}
+                            />
+                        )}
+                        {currentPage === 'users' && user.role === 'admin' && (
+                            <UsersPage addToast={addToast} />
+                        )}
+                        {currentPage === 'open-shipments' && (
+                            <OpenShipmentsPage
+                                shipments={shipments}
+                                onViewShipment={setSelectedShipment}
+                            />
+                        )}
+                    </main>
+
+                    {selectedShipment && (
+                        <ShipmentModal
+                            shipment={selectedShipment}
+                            onClose={() => setSelectedShipment(null)}
+                            onUpdate={refreshSelectedShipment}
+                            onDelete={loadShipments}
+                            addToast={addToast}
+                            user={user}
+                        />
+                    )}
+
+                    {showCreateModal && (
+                        <CreateShipmentModal
+                            onClose={() => setShowCreateModal(false)}
+                            onCreate={(newShipment) => {
+                                setShipments(prev => [newShipment, ...prev]);
+                            }}
+                            addToast={addToast}
+                        />
+                    )}
+
+                    {showPasswordModal && (
+                        <ChangePasswordModal
+                            onClose={() => setShowPasswordModal(false)}
+                            addToast={addToast}
+                        />
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
